@@ -7,3 +7,7 @@
 - [x] Add event-wise crew role counts to booking confirmations without personal names.
 - [x] Use assigned event/project roles first and planned package coverage as fallback.
 - [x] Add tests for role aggregation, fallback coverage, and message privacy.
+# Business vs Personal expenses
+- [ ] Enforce classification across expense forms, fuel and webhook.
+- [ ] Keep personal spending out of studio profit and show monthly/category breakdowns.
+- [ ] Verify saving, filtering, reports and classification validation.

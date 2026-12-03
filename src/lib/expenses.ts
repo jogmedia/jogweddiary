@@ -21,6 +21,14 @@ export const isPersonalCategory = (c?: string | null) =>
 
 export const OWNER_DRAW = "Owner Salary / Personal Draw";
 
+export function expenseSummary(revenue: number, rows: { amount: number | string; category?: string | null; expense_kind?: string | null }[]) {
+  const ownerDraw = rows.filter((r) => r.category === OWNER_DRAW).reduce((s, r) => s + Number(r.amount || 0), 0);
+  const split = splitKinds(rows.filter((r) => r.category !== OWNER_DRAW));
+  return { businessExpenses: split.studio, personalSpend: split.personal, ownerDraw,
+    netProfit: revenue - split.studio, totalExpenses: split.studio + split.personal + ownerDraw,
+    retention: revenue - split.studio - split.personal - ownerDraw };
+}
+
 /**
  * Effective kind of an expense. New rows carry `expense_kind`; legacy rows
  * fall back to the personal sub-categories, everything else counts as studio.

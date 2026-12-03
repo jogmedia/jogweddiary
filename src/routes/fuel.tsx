@@ -15,6 +15,8 @@ import { BankAccountField, needsBankAccount } from "@/components/BankAccountFiel
 import { useBankAccounts, useExpenses, useProjects, useRemove, useUpsert } from "@/lib/db";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { FUEL_CATEGORY, FUEL_MODES, summarizeFuel, type FuelFilter } from "@/lib/fuel";
+import { ExpenseKindBadge, ExpenseKindToggle } from "@/components/ExpenseKind";
+import { kindOf, type ExpenseKind } from "@/lib/expenses";
 
 export const Route = createFileRoute("/fuel")({
   head: () => ({
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/fuel")({
 });
 
 type Form = {
+  expense_kind: ExpenseKind;
   id?: string;
   expense_date: string;
   amount: string;
@@ -43,6 +46,7 @@ type Form = {
 };
 
 const blank = (): Form => ({
+  expense_kind: "studio",
   expense_date: todayISO(),
   amount: "",
   payment_mode: "upi",
@@ -96,7 +100,7 @@ function FuelPage() {
     await save.mutateAsync({
       id: form.id,
       category: FUEL_CATEGORY,
-      expense_kind: "studio",
+      expense_kind: form.expense_kind,
       expense_date: form.expense_date,
       amount,
       payment_mode: form.payment_mode,
@@ -111,6 +115,7 @@ function FuelPage() {
 
   const edit = (e: any) =>
     setForm({
+      expense_kind: kindOf(e),
       id: e.id,
       expense_date: e.expense_date,
       amount: String(e.amount ?? ""),
@@ -183,7 +188,7 @@ function FuelPage() {
             return (
               <div key={e.id} className="flex items-start justify-between gap-3 p-3">
                 <div className="min-w-0">
-                  <p className="font-semibold">{inr(e.amount)}</p>
+                  <p className="font-semibold">{inr(e.amount)} <ExpenseKindBadge kind={kindOf(e)} /></p>
                   <p className="text-sm">
                     {p ? (
                       <Link to="/projects/$id" params={{ id: p.id }} className="text-primary hover:underline">
@@ -225,6 +230,7 @@ function FuelPage() {
           </DialogHeader>
           {form && (
             <div className="space-y-3">
+              <ExpenseKindToggle value={form.expense_kind} onChange={(k) => setForm({ ...form, expense_kind: k, type: k === "personal" ? "personal" : form.type })} />
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Date</Label>
@@ -235,7 +241,7 @@ function FuelPage() {
                   <Input type="number" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
                 </div>
               </div>
-              <div>
+              {form.expense_kind === "studio" && <div>
                 <Label>Type</Label>
                 <Tabs value={form.type} onValueChange={(v) => setForm({ ...form, type: v as Form["type"] })}>
                   <TabsList className="w-full">
@@ -243,7 +249,7 @@ function FuelPage() {
                     <TabsTrigger className="flex-1" value="personal">Personal / General Studio</TabsTrigger>
                   </TabsList>
                 </Tabs>
-              </div>
+              </div>}
               {form.type === "project" && (
                 <div>
                   <Label>Project</Label>

@@ -257,7 +257,7 @@ export function MonthlyFinanceCard({ month, onMonthChange }: { month: string; on
         <div className="mt-3">
           <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Spending by category</p>
           <ul className="space-y-1.5">
-            {f.breakdown.slice(0, 8).map((b) => {
+            {f.breakdown.map((b) => {
               const max = f.breakdown[0]?.amount || 1;
               return (
                 <li key={b.category} className="flex items-center gap-2 text-xs">

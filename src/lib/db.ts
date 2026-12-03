@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { registerEventTypes } from "@/lib/whatsapp";
+import { kindOf } from "@/lib/expenses";
 
 /* ------------------------------------------------------------------ */
 /* Row shapes                                                          */
@@ -93,6 +94,7 @@ export type Payment = {
 };
 
 export type Expense = {
+  expense_kind?: "studio" | "personal";
   id: string;
   project_id: string | null;
   expense_date: string;
@@ -193,6 +195,8 @@ export type JournalLine = {
 };
 
 export type LedgerTxn = {
+  expense_kind?: "studio" | "personal";
+  source_expense_id?: string | null;
   id: string;
   account_id: string | null;
   project_id: string | null;
@@ -662,6 +666,10 @@ export function useUpsert(table: string, label: string) {
     mutationFn: async (values: Record<string, unknown>) => {
       const { id, ...raw } = values as { id?: string };
       const rest = sanitize(raw);
+      if (table === "project_expenses" && (!id || "expense_kind" in rest)) {
+        rest.expense_kind = kindOf(rest);
+        if (rest.expense_kind === "personal") rest.project_id = null;
+      }
       if (id) {
         const { error } = await anyDb.from(table).update(rest).eq("id", id);
         if (error) throw error;

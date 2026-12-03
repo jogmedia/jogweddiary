@@ -1,5 +1,26 @@
 import { expect, test } from "bun:test";
-import { categoryTotals, isPersonalCategory, kindOf, splitKinds } from "./expenses";
+import { categoryTotals, expenseSummary, isPersonalCategory, kindOf, splitKinds } from "./expenses";
+import { profitAndLoss, projectProfitability } from "./reports";
+
+test("studio revenue minus business expenses never deducts personal groceries", () => {
+  const summary = expenseSummary(10000, [
+    { amount: 2000, expense_kind: "studio", category: "Fuel / Petrol" },
+    { amount: 500, expense_kind: "personal", category: "Groceries & Vegetables" },
+  ]);
+  expect(summary.netProfit).toBe(8000);
+  expect(summary.personalSpend).toBe(500);
+  expect(summary.totalExpenses).toBe(2500);
+});
+
+test("accounting P&L and project profitability exclude personal costs", () => {
+  const input = { income: [{ transaction_date: "2026-11-04", amount: 10000, project_id: "p" }],
+    expenses: [
+      { transaction_date: "2026-11-04", amount: 2000, project_id: "p", expense_kind: "studio" },
+      { transaction_date: "2026-11-04", amount: 500, project_id: "p", expense_kind: "personal" },
+    ], projects: [{ id: "p", project_name: "Shoot" }], journals: [], accounts: [], assets: [], liabilities: [], equity: [] };
+  expect(profitAndLoss(input, { from: "2026-11-01", to: "2026-11-30" }, "cash").netProfit).toBe(8000);
+  expect(projectProfitability(input)[0].profit).toBe(8000);
+});
 
 test("personal sub-categories are recognised", () => {
   expect(isPersonalCategory("Groceries & Vegetables")).toBe(true);

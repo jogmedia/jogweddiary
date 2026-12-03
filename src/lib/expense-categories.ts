@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useExpenses } from "@/lib/db";
+import { isPersonalCategory } from "@/lib/expenses";
 
 /** Default wedding-media expense categories. */
 export const DEFAULT_EXPENSE_CATEGORIES = [
@@ -53,7 +54,7 @@ export function useExpenseCategories() {
     const seen = new Map<string, string>();
     const push = (v?: string | null) => {
       const name = String(v ?? "").trim();
-      if (!name) return;
+      if (!name || isPersonalCategory(name)) return;
       const k = name.toLowerCase();
       if (!seen.has(k)) seen.set(k, name);
     };

@@ -27,6 +27,8 @@ import {
 import { fmtDate, inr, monthLabel, todayISO, yearStartISO } from "@/lib/format";
 import { balanceSheet, cashFlow, monthlySeries, profitAndLoss, projectProfitability, type Basis } from "@/lib/reports";
 import { exportCsv, exportExcel, exportPdf } from "@/lib/exporters";
+import { MonthlyFinanceCard } from "@/components/MonthlyFinance";
+import { currentMonthKey } from "@/lib/month-finance";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -66,6 +68,7 @@ function ReportsPage() {
   const [to, setTo] = useState(todayISO());
   const [basis, setBasis] = useState<Basis>("cash");
   const [projectFilter, setProjectFilter] = useState("all");
+  const [summaryMonth, setSummaryMonth] = useState(currentMonthKey());
 
   const input = useMemo(
     () => ({
@@ -155,6 +158,7 @@ function ReportsPage() {
       </div>
 
       <div id="report-area">
+        <div className="mb-5"><MonthlyFinanceCard month={summaryMonth} onMonthChange={setSummaryMonth} /></div>
         <Tabs defaultValue="pl">
           <TabsList className="mb-4 flex flex-wrap justify-start no-print">
             <TabsTrigger value="pl">Profit & Loss</TabsTrigger>

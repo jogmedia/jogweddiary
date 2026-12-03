@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
+import { ExpenseKindToggle } from "@/components/ExpenseKind";
+import { kindOf, PERSONAL_CATEGORIES, isPersonalCategory } from "@/lib/expenses";
 
 import {
   Dialog,
@@ -63,7 +65,7 @@ export type Field = {
 
 export function RecordDialog({
   title,
-  fields,
+  fields: suppliedFields,
   initial,
   trigger,
   submitLabel = "Save",
@@ -101,6 +103,14 @@ export function RecordDialog({
   const open = controlledOpen ?? uncontrolled;
   const setOpen = onOpenChange ?? setUncontrolled;
   const [values, setValues] = useState<Record<string, any>>(initial ?? {});
+  const expenseForm = suppliedFields.some((f) => f.name === "expense_date") && suppliedFields.some((f) => f.name === "category");
+  const autoKind = expenseForm && !header;
+  const expenseKind = kindOf(values);
+  const fields = autoKind ? suppliedFields.filter((f) => expenseKind !== "personal" || f.name !== "project_id").map((f) => f.name === "category" ? {
+    ...f,
+    options: expenseKind === "personal" ? PERSONAL_CATEGORIES : f.options?.filter((o) => !isPersonalCategory(o.value)),
+    onAddOption: expenseKind === "personal" ? undefined : f.onAddOption,
+  } : f) : suppliedFields;
 
   const [busy, setBusy] = useState(false);
   const [customMode, setCustomMode] = useState<Record<string, boolean>>({});
@@ -115,7 +125,7 @@ export function RecordDialog({
 
   useEffect(() => {
     if (open) {
-      setValues(initial ?? {});
+      setValues(expenseForm ? { ...initial, expense_kind: kindOf(initial) } : initial ?? {});
       setErrors({});
       onReset?.();
     }
@@ -181,6 +191,11 @@ export function RecordDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-xl">{title}</DialogTitle>
         </DialogHeader>
+        {autoKind && <ExpenseKindToggle value={expenseKind} onChange={(k) => {
+          set("expense_kind", k);
+          set("category", "");
+          if (k === "personal") set("project_id", null);
+        }} />}
         {header ? (
           <div>{typeof header === "function" ? header(values, set) : header}</div>
         ) : null}

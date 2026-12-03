@@ -1,4 +1,7 @@
 import type { Account, JournalEntry, LedgerTxn, Project } from "./db";
+import { kindOf, OWNER_DRAW } from "./expenses";
+
+const businessCost = (t: LedgerTxn) => kindOf(t) !== "personal" && t.notes !== OWNER_DRAW;
 
 export type Basis = "cash" | "accrual";
 export type Range = { from: string; to: string };
@@ -61,7 +64,7 @@ export function profitAndLoss(input: ReportInput, range: Range, basis: Basis) {
           },
         ];
 
-  const periodExpenses = input.expenses.filter((t) => inRange(t.transaction_date, range));
+  const periodExpenses = input.expenses.filter((t) => businessCost(t) && inRange(t.transaction_date, range));
   const directRows = periodExpenses.filter((t) => t.project_id);
   const opexRows = periodExpenses.filter((t) => !t.project_id);
 
@@ -194,7 +197,7 @@ export function projectProfitability(input: ReportInput, range?: Range) {
       .filter((t) => t.project_id === p.id && (!range || inRange(t.transaction_date, range)))
       .reduce((a, t) => a + Number(t.amount ?? 0), 0);
     const expense = input.expenses
-      .filter((t) => t.project_id === p.id && (!range || inRange(t.transaction_date, range)))
+      .filter((t) => businessCost(t) && t.project_id === p.id && (!range || inRange(t.transaction_date, range)))
       .reduce((a, t) => a + Number(t.amount ?? 0), 0);
     return {
       id: p.id,
@@ -223,7 +226,7 @@ export function monthlySeries(input: ReportInput, months = 12) {
       .filter((t) => t.transaction_date?.startsWith(k))
       .reduce((a, t) => a + Number(t.amount ?? 0), 0);
     const expense = input.expenses
-      .filter((t) => t.transaction_date?.startsWith(k))
+      .filter((t) => businessCost(t) && t.transaction_date?.startsWith(k))
       .reduce((a, t) => a + Number(t.amount ?? 0), 0);
     return { key: k, income, expense, profit: income - expense };
   });

@@ -464,10 +464,12 @@ export type Database = {
           account_id: string | null
           amount: number
           created_at: string
+          expense_kind: string
           id: string
           is_cash: boolean
           notes: string | null
           project_id: string | null
+          source_expense_id: string | null
           transaction_date: string
         }
         ComputedFields: never
@@ -475,20 +477,24 @@ export type Database = {
           account_id?: string | null
           amount?: number
           created_at?: string
+          expense_kind?: string
           id?: string
           is_cash?: boolean
           notes?: string | null
           project_id?: string | null
+          source_expense_id?: string | null
           transaction_date?: string
         }
         Update: {
           account_id?: string | null
           amount?: number
           created_at?: string
+          expense_kind?: string
           id?: string
           is_cash?: boolean
           notes?: string | null
           project_id?: string | null
+          source_expense_id?: string | null
           transaction_date?: string
         }
         Relationships: [
